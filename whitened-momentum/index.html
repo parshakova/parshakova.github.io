@@ -1,0 +1,252 @@
+---
+layout: blog-article
+title: "Whitened momentum"
+description: "Estimate the mean and covariance of stochastic gradients and use them to whiten the momentum step."
+article_styles: /whitened-momentum/assets/style.css
+---
+  <a class="skip-link" href="#article-main">Skip to article</a>
+
+  <header>
+    <div class="hero" id="top">
+      <h1>{{ page.title }}</h1>
+      <div class="subtitle">
+        <p class="authors">
+          <span><a href="https://parshakova.github.io/" aria-describedby="affiliation-flatiron">Tetiana Parshakova</a><sup aria-hidden="true">1</sup></span>
+          <span><a href="https://gowerrobert.github.io/" aria-describedby="affiliation-flatiron">Robert M. Gower</a><sup aria-hidden="true">1</sup></span>
+          <span><a href="https://w3.impa.br/~pauloo/" aria-describedby="affiliation-impa">Paulo Orenstein</a><sup aria-hidden="true">2</sup></span>
+        </p>
+        <p class="affiliations">
+          <span id="affiliation-flatiron"><sup aria-hidden="true">1</sup> Center for Computational Mathematics, Flatiron Institute</span>
+          <span id="affiliation-impa"><sup aria-hidden="true">2</sup> IMPA</span>
+        </p>
+      </div>
+      <div class="hero-actions">
+        <a class="button" href="https://arxiv.org/abs/2610.24839v2">Read the paper</a>
+        <a class="button secondary" href="https://github.com/parshakova/matrix_normal_optimizers">View the code</a>
+      </div>
+    </div>
+    <nav class="side-toc" id="side-outline" aria-labelledby="side-outline-title">
+      <h2 id="side-outline-title">Outline</h2>
+      <ol>
+        <li><a href="#why-whiten">Choose a gradient model</a></li>
+        <li><a href="#online-estimation">Track its distribution</a></li>
+        <li><a href="#whiten-the-mean">Whiten the mean</a></li>
+      </ol>
+      <ul class="toc-back">
+        <li><a href="#structured-whitening">Examples</a></li>
+        <li><a href="#cite">Citing this work</a></li>
+      </ul>
+    </nav>
+    <button class="outline-fab" id="outline-fab" type="button" aria-expanded="false" aria-controls="side-outline">Outline</button>
+  </header>
+
+  <main id="article-main">
+    <article>
+      <p class="article-intro">We present a statistical framework for designing stochastic optimizers. We use the covariance of stochastic gradients to scale the momentum step. A diagonal covariance gives Centered Adam, and row and column covariance factors give a two-sided update related to Shampoo.</p>
+      <ol class="whitening-recipe" role="list" aria-label="Three steps of Whitened Momentum">
+        <li>Choose a gradient model <span class="recipe-arrow" aria-hidden="true">\(\rightarrow\)</span></li>
+        <li>Track its distribution <span class="recipe-arrow" aria-hidden="true">\(\rightarrow\)</span></li>
+        <li>Whiten the mean</li>
+      </ol>
+      <section class="section numbered" id="why-whiten">
+        <h2>Choose a gradient model</h2>
+        <p>At a fixed iterate \(w_t\), different minibatches give different gradients \(g_t\). For an unbiased gradient estimate, \(\mathbb{E}[g_t\mid w_t]=\nabla\ell(w_t)\). Their covariance tells us how much the gradient varies in each direction. We model this distribution as Gaussian.</p>
+        <div class="math-scroll" tabindex="0" role="region" aria-label="Gaussian gradient model">
+          \[
+          g_t\mid w_t\sim\mathcal N(m_t,\Sigma_t),\qquad \Sigma_t\succ0.
+          \]
+        </div>
+        <p>Momentum estimates the mean \(m_t\). We also estimate \(\Sigma_t\) so that a given mean gradient component produces a smaller step in a noisier direction.</p>
+      </section>
+
+      <section class="section numbered" id="online-estimation">
+        <h2>Track its distribution</h2>
+        <p>As \(w_t\) moves, the gradient distribution changes. For tractability, we assume it changes slowly enough that recent gradients help estimate the current mean and covariance.</p>
+        <figure class="drift-figure">
+          <img class="drift-plot" src="assets/drift.svg" width="281" height="186" alt="Four gradient density curves with their means shifting to the right from t minus 2 through t plus 1.">
+          <figcaption>
+            A one-dimensional illustration of a changing gradient distribution.
+          </figcaption>
+        </figure>
+        <p>Give the previous fit weight \(\beta\) and the new observation \(g_t\) weight \(1-\beta\), with \(0&lt;\beta&lt;1\). Match the mean and covariance of this mixture, treating \(g_t\) as a point mass.</p>
+        <div class="math-scroll" tabindex="0" role="region" aria-label="Online mean and covariance estimates">
+          \[
+          \begin{aligned}
+          \widehat m_t &= \beta\widehat m_{t-1}+(1-\beta)g_t,\\
+          \widehat\Sigma'_t &= \beta\widehat\Sigma_{t-1}+\beta(1-\beta)(g_t-\widehat m_{t-1})(g_t-\widehat m_{t-1})^\top.
+          \end{aligned}\tag{1}\label{eq:moment-updates}
+          \]
+        </div>
+        <p>The mean update is momentum. The second term in the covariance update accounts for the difference between \(g_t\) and the previous mean.</p>
+        <p>A full covariance has one entry for every pair of parameters. To reduce storage, choose a structured covariance \(\widehat\Sigma_t\) by minimizing the Gaussian KL divergence from the new estimate to the structured one. This preserves the mean. For a full covariance, \(\widehat\Sigma_t=\widehat\Sigma'_t\). <a href="https://arxiv.org/html/2610.24839v2">Derivation in the paper</a></p>
+      </section>
+
+      <section class="section numbered" id="whiten-the-mean">
+        <h2>Whiten the mean</h2>
+        <p>Under the Gaussian model, \(\Sigma_t^{-1/2}g_t\mid w_t\sim\mathcal N(\Sigma_t^{-1/2}m_t,I)\), so the whitened gradient has isotropic covariance at a fixed iterate.</p>
+        <p>Using the estimated mean and covariance gives the update with learning rate \(\eta_t>0\).</p>
+        <div class="math-scroll" tabindex="0" role="region" aria-label="Whitened Momentum update">
+          \[
+          w_{t+1}=w_t-\eta_t\,\widehat\Sigma_t^{-1/2}\widehat m_t.
+          \tag{2}\label{eq:whitened-mean}
+          \]
+        </div>
+        <p>When the noise is correlated, its eigenvectors can point away from the coordinate axes. Diagonal scaling gives unit variance in each coordinate. Full whitening also removes the correlations.</p>
+
+        <figure class="ellipse-comparison" id="same-scale-comparison" aria-label="Shared-scale covariance comparison">
+          <div class="explorer-controls" hidden>
+            <label for="noise-ratio">Standard deviation ratio <output id="noise-ratio-value" for="noise-ratio">5.0</output>
+              <input type="range" id="noise-ratio" min="1" max="8" step="0.1" value="5">
+            </label>
+            <label for="noise-angle">Rotation <output id="noise-angle-value" for="noise-angle">35°</output>
+              <input type="range" id="noise-angle" min="0" max="90" step="1" value="35">
+            </label>
+          </div>
+          <div class="ellipse-panels">
+            <div>
+              <h3>Original noise</h3>
+              <svg viewBox="0 0 230 230" role="img" aria-label="Original noise ellipse on the shared scale">
+                <path class="plot-axis" d="M12 115H218M115 12V218"/>
+                <ellipse class="raw-ellipse" id="raw-ellipse" cx="115" cy="115" rx="60" ry="12" transform="rotate(-35 115 115)"/>
+                <circle class="plot-origin" cx="115" cy="115" r="2"/>
+              </svg>
+            </div>
+            <div>
+              <h3>Diagonal scaling</h3>
+              <svg viewBox="0 0 230 230" role="img" aria-label="Covariance ellipse after diagonal scaling on the shared scale">
+                <path class="plot-axis" d="M12 115H218M115 12V218"/>
+                <ellipse class="diagonal-ellipse" id="diagonal-ellipse" cx="115" cy="115" rx="16.60" ry="3.52" transform="rotate(-45 115 115)"/>
+                <circle class="plot-origin" cx="115" cy="115" r="2"/>
+              </svg>
+            </div>
+            <div>
+              <h3>Full whitening</h3>
+              <svg viewBox="0 0 230 230" role="img" aria-label="Whitened covariance circle with radius one on the shared scale">
+                <path class="plot-axis" d="M12 115H218M115 12V218"/>
+                <circle class="full-ellipse" cx="115" cy="115" r="12"/>
+                <circle class="plot-origin" cx="115" cy="115" r="2"/>
+              </svg>
+            </div>
+          </div>
+        </figure>
+        <details class="derivation" id="illustration">
+          <summary>Illustration on a noisy quadratic</summary>
+          <div class="details-body">
+            <p>We minimize \(\ell(w)=\tfrac12\lVert w\rVert_2^2\) in two dimensions with stochastic gradients</p>
+            <div class="math-scroll" tabindex="0" role="region" aria-label="Stochastic gradient and noise covariance">
+              \[
+              g_t=w_t+\xi_t,\qquad
+              \xi_t\sim\mathcal N\!\left(0,\begin{bmatrix}0.1&0\\0&100\end{bmatrix}\right).
+              \]
+            </div>
+            <p>Momentum takes \(w_{t+1}=w_t-\eta_t\widehat m_t\), with \(\widehat m_t\) from \(\eqref{eq:moment-updates}\). Whitened Momentum uses the direction \((\widehat\Sigma_t+0.1I)^{-1/2}\widehat m_t\), a ridge-regularized version of \(\eqref{eq:whitened-mean}\). Both methods use \(\eta_t=\eta_0/\sqrt{t+1}\) for \(t=0,\ldots,299\), where \(\eta_0\) is the base learning rate.</p>
+            <figure>
+              <img src="assets/momentum-comparison.svg" width="491" height="176" loading="lazy" alt="Momentum and Whitened Momentum trajectories on the noisy quadratic, alongside the final loss across learning rates.">
+              <figcaption>Trajectories use each method’s best tested base rate. The sweep shows mean final loss over five seeds.</figcaption>
+            </figure>
+          </div>
+        </details>
+      </section>
+
+      <section class="section" id="structured-whitening">
+        <h2>Examples of structured whitening</h2>
+        <p>For an \(m\times n\) weight matrix, we can estimate a variance for each entry or share covariance factors across rows and columns. Each method also stores an \(m\times n\) momentum matrix <span class="nobr">\(M_t\).</span></p>
+        <div class="table-wrap results-table" tabindex="0" role="region" aria-label="Covariance structures and storage costs">
+          <table aria-label="Covariance structures and storage costs">
+            <thead>
+              <tr><th scope="col">Method</th><th scope="col">Covariance</th><th scope="col">Stored entries</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Centered Adam</th><td>\(\Sigma=\operatorname{diag}(\sigma)\)</td><td class="number-cell">\(O(mn)\)</td></tr>
+              <tr><th scope="row">MN</th><td>\(\Sigma=C\otimes R\)</td><td class="number-cell">\(O(m^2+n^2)\)</td></tr>
+              <tr><th scope="row">MND</th><td>\(\Sigma=\operatorname{diag}(c)\) <wbr>\(\otimes\operatorname{diag}(r)\)</td><td class="number-cell">\(O(m+n)\)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3 id="adam">Centered Adam</h3>
+        <p>Assume equal decay rates and zero initialization. We omit bias correction and the <span class="nobr">\(\varepsilon\) term.</span></p>
+        <p>Let \(\widehat\sigma_t\) be the diagonal of \(\widehat\Sigma_t\) in \(\eqref{eq:whitened-mean}\). Centered Adam whitens the mean using \(\widehat\sigma_t\), the estimated centered second moment. Adam scales the same mean using the estimated uncentered second moment \(\widehat\sigma_t+\widehat m_t\circ\widehat m_t\), where \(\circ\) denotes entrywise multiplication.</p>
+        <div class="optimizer-comparison">
+          <div class="equation-card optimizer-case">
+            <h4>Centered Adam</h4>
+            <div class="math-scroll" tabindex="0" role="region" aria-label="Centered Adam update">
+              \[
+              w_{t+1}=w_t-\eta_t\,\widehat\sigma_t^{-1/2}\circ\widehat m_t.
+              \]
+            </div>
+          </div>
+          <div class="equation-card optimizer-case">
+            <h4>Adam</h4>
+            <div class="math-scroll" tabindex="0" role="region" aria-label="Adam update">
+              \[
+              w_{t+1}=w_t-\eta_t\,\bigl(\widehat\sigma_t+\widehat m_t\circ\widehat m_t\bigr)^{-1/2}\circ\widehat m_t.
+              \]
+            </div>
+          </div>
+        </div>
+        <details class="derivation" id="adam-comparison">
+          <summary>Adam vs. Centered Adam on FineWeb</summary>
+          <div class="details-body">
+            <p>Adam has been a default for over a decade and remains hard to explain. If Centered Adam performs as well across problems, it may be enough to understand it as Whitened Momentum with a diagonal covariance estimate. <a href="https://arxiv.org/html/2610.24839v2">Experiment details</a></p>
+            <figure class="adam-comparison">
+              <img src="assets/adam-comparison.svg" width="233" height="191" loading="lazy" alt="Final validation loss versus learning rate. The Adam and Centered Adam curves are close for both model sizes.">
+              <figcaption>Final validation loss on FineWeb across learning rates. Solid lines show GPT-small runs, and dashed lines show GPT-medium runs.</figcaption>
+            </figure>
+          </div>
+        </details>
+        <h3 id="shampoo">Kronecker factorization gives two-sided preconditioning</h3>
+        <p>Matrix Normal (MN) estimates \(\widehat\Sigma_t=\widehat C_t\otimes\widehat R_t\) for the column-stacked gradient. MND uses diagonal factors \(\widehat R_t=\operatorname{diag}(r_t)\) and <span class="nobr">\(\widehat C_t=\operatorname{diag}(c_t)\).</span> In the MND update, the power and \(\circ\) act entrywise.</p>
+        <div class="optimizer-comparison">
+          <div class="equation-card optimizer-case">
+            <h4>MN</h4>
+            <div class="math-scroll" tabindex="0" role="region" aria-label="Two-sided Matrix Normal update">
+              \[
+              W_{t+1}=W_t-\eta_t\,\widehat R_t^{-1/2}M_t\widehat C_t^{-1/2}.
+              \]
+            </div>
+          </div>
+          <div class="equation-card optimizer-case">
+            <h4>MND</h4>
+            <div class="math-scroll" tabindex="0" role="region" aria-label="Diagonal Matrix Normal update">
+              \[
+              W_{t+1}=W_t-\eta_t\,(r_t c_t^\top)^{-1/2}\circ M_t.
+              \]
+            </div>
+          </div>
+        </div>
+        <p>Shampoo also scales from both sides, using inverse fourth roots of uncentered gradient Gram averages. <a href="https://arxiv.org/html/2610.24839v2">Derivation and comparison</a></p>
+        <details class="derivation" id="experiments">
+          <summary>MND training results</summary>
+          <div class="details-body">
+            <p>On GPT-small trained for 2.5 billion tokens on FineWeb, with batch size 512, centered MND achieved a mean final validation loss of 3.373 at its selected rate. Uncentered MND was close at 3.376. KL-Shampoo and Distributed Shampoo reached 3.444 and 3.494, respectively. Each rate was evaluated with three seeds. For each method, we selected the rate with the lowest mean final validation loss.</p>
+            <figure>
+              <img src="assets/mnd-small.svg" width="514" height="203" loading="lazy" alt="GPT-small results comparing MND variants with two Shampoo implementations across learning rates and training time.">
+              <figcaption>GPT-small on FineWeb. Left shows final validation loss across tested rates. Right shows training loss versus recorded training time at the selected rates. Curves are means across three seeds.</figcaption>
+            </figure>
+            <figure>
+              <img src="assets/mnd-medium.svg" width="514" height="203" loading="lazy" alt="GPT-medium results comparing MND variants with two Shampoo implementations across learning rates and training time.">
+              <figcaption>GPT-medium on FineWeb, trained for 7.09 billion tokens with batch size 768. Centered MND also achieved the lowest mean final validation loss in this sweep.</figcaption>
+            </figure>
+            <p>Centering made a small difference in final validation loss for MND in these runs. Dense MN was less competitive. Approximating the inverses of its dense factors proved difficult at reduced precision, while MND uses elementwise inverses. These comparisons cover two GPT-2 model sizes and the reported implementations. <a href="https://arxiv.org/html/2610.24839v2">Experimental details and full results</a></p>
+          </div>
+        </details>
+        <h3 id="muon">A model for the direction</h3>
+        <p>The same approach can model a latent gradient direction. With isotropic noise, the model in the paper gives Muon’s polar factor. With anisotropic noise, it gives MN-Muon, which estimates momentum in whitened coordinates before taking the polar factor. <a href="https://arxiv.org/html/2610.24839v2">Muon derivation and comparisons</a></p>
+      </section>
+      <section class="section" id="cite">
+        <h2>Citing this work</h2>
+        <pre id="bibtex" class="citation-block">@misc{parshakova2026statistical,
+  title         = {Stochastic optimization methods through statistical whitening},
+  author        = {Parshakova, Tetiana and Gower, Robert M. and Orenstein, Paulo},
+  year          = {2026},
+  eprint        = {2610.24839},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.LG}
+}</pre>
+
+        <p>See the <a href="https://github.com/parshakova/matrix_normal_optimizers">implementation on GitHub</a> and the preprint at <a href="https://arxiv.org/abs/2610.24839v2">arXiv:2610.24839</a>.</p>
+      </section>
+    </article>
+  </main>
+
+<script defer src="{{ '/whitened-momentum/assets/article.js' | relative_url }}"></script>

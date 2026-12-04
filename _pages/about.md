@@ -5,57 +5,56 @@ permalink: /
 subtitle: 
 
 profile:
-  align: right
+  align: left
   image: avatar.jpg
   image_circular: false # crops the image to make it circular
   address: 
 
 selected_papers: # includes a list of papers marked as "selected={true}"
-social: true  # includes social icons at the bottom of the page
+social: true
 ---
 
+<div class="about-intro" markdown="1">
 
-I am a post-doc at the <a href="https://www.simonsfoundation.org/flatiron/center-for-computational-mathematics/" target="_blank">Flatiron Institute</a>, 
-Center for Computational Mathematics. 
+I am a research fellow at the [Flatiron Institute](https://www.simonsfoundation.org/flatiron/), Center for Computational Mathematics. I develop efficient algorithms for large-scale problems.
 
+* optimization for large language model training
+* numerical and randomized linear algebra
+* large-scale and distributed convex optimization
+* low-rank and structured optimization
+{: aria-label="Research interests"}
 
-My primary research objective is to develop efficient algorithms for computational problems using techniques from optimization, discrete mathematics and statistics.
-In particular, my research interests include
-* optimization for training large language models,
-* numerical and randomized linear algebra,
-* large-scale and distributed convex optimization,
-* learning and inference on network data,
-* low-rank and structured optimization.
-
-I received my Ph.D. in 
-<a href="https://icme.stanford.edu" target="_blank">Computational Mathematics</a> at Stanford, 
-where I was fortunate to be advised by <a href="https://stanford.edu/~boyd/" target="_blank">Stephen Boyd</a>.
-Prior to my Ph.D., I received Bachelor's in <a
-href="https://id.kaist.ac.kr/home"
-target="_blank">Industrial Design</a> and Master's in <a
-href="https://ee.kaist.ac.kr/en/" target="_blank">Electrical
-Engineering</a> at KAIST.
-
-
-
-<br />
-<br />
-<br />
-
-
-    
-<div style="display: flex; justify-content: center; align-items: center; gap: 20px;">
-  <strong>
-    <a href="https://scholar.google.com/citations?user={{ site.scholar_userid }}" title="Google Scholar">
-      <i class="ai ai-google-scholar" style="font-size: 4em;"></i>
-    </a>
-  </strong>
-  <a href="https://standforukraine.com" title="Stand for Ukraine" style="text-decoration: none;">
-    <span style="font-size: 1.8em; vertical-align: top;">💙💛</span>
-  </a>
-  <strong>
-    <a href="https://github.com/{{ site.github_username }}" title="GitHub">
-      <i class="fa-brands fa-github" style="font-size: 3.75em;"></i>
-    </a>
-  </strong>
 </div>
+
+<section class="about-education" aria-label="Education">
+  <table class="about-degrees" aria-label="Degrees and completion years">
+    <thead class="sr-only">
+      <tr><th scope="col">Degree</th><th scope="col">Year</th></tr>
+    </thead>
+    <tbody>
+      <tr><th scope="rowgroup" colspan="2"><a href="https://www.stanford.edu/">Stanford</a></th></tr>
+      <tr>
+        <td>
+          Ph.D., Computational Mathematics
+          <span class="about-advisor">(advised by <a href="https://stanford.edu/~boyd/">Stephen Boyd</a>)</span>
+        </td>
+        <td><time datetime="2024">2024</time></td>
+      </tr>
+      <tr>
+        <td>M.Sc., Computational Mathematics</td>
+        <td><time datetime="2022">2022</time></td>
+      </tr>
+    </tbody>
+    <tbody>
+      <tr><th scope="rowgroup" colspan="2"><a href="https://www.kaist.ac.kr/en/">KAIST</a></th></tr>
+      <tr>
+        <td>M.Sc., Electrical Engineering</td>
+        <td><time datetime="2019">2019</time></td>
+      </tr>
+      <tr>
+        <td>B.Sc., Industrial Design</td>
+        <td><time datetime="2017">2017</time></td>
+      </tr>
+    </tbody>
+  </table>
+</section>

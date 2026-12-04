@@ -7,6 +7,9 @@
     <meta http-equiv="refresh" content="3; url={{ site.baseurl }}/" />
   {%- endif -%}
   {% include head.html %}
+  {%- if page.layout == 'blog-article' %}
+    <link rel="stylesheet" href="{{ page.article_styles | relative_url }}">
+  {%- endif %}
   </head>
 
   <!-- Body -->
@@ -16,9 +19,13 @@
     {%- include header.html %}
 
     <!-- Content -->
-    <div class="container mt-5">
+    {% if page.layout == 'blog-article' %}
       {{ content }}
-    </div>
+    {% else %}
+      <div class="container mt-5">
+        {{ content }}
+      </div>
+    {% endif %}
 
     <!-- Footer -->
     {%- include footer.html %}

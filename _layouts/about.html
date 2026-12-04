@@ -2,35 +2,50 @@
 layout: default
 ---
 
-<!-- about.html -->
-  <div class="post">
+<div class="post">
   <article>
-    {% if page.profile -%}
-    <div class="profile float-{%- if page.profile.align == 'left' -%}left{%- else -%}right{%- endif -%}">
-      {%- if page.profile.image %}
-        {%- assign profile_image_path = page.profile.image | prepend: 'assets/img/' -%}
+    <div class="about{% if page.profile %} profile-{% if page.profile.align == 'left' %}left{% else %}right{% endif %}{% endif %}">
+      {% if page.profile -%}
+      <div class="profile">
+        {%- if page.profile.image %}
+          {%- assign profile_image_path = page.profile.image | prepend: 'assets/img/' -%}
+          {%- assign profile_image_alt = site.first_name | append: ' ' | append: site.last_name -%}
 
-        {% if page.profile.image_circular %}
-          {%- assign profile_image_class = "img-fluid z-depth-1 rounded-circle" -%}
-        {% else %}
-          {%- assign profile_image_class = "img-fluid z-depth-1 rounded" -%}
-        {% endif %}
+          {% if page.profile.image_circular %}
+            {%- assign profile_image_class = "img-fluid z-depth-1 rounded-circle" -%}
+          {% else %}
+            {%- assign profile_image_class = "img-fluid z-depth-1 rounded" -%}
+          {% endif %}
 
-        {% include figure.html 
-        path=profile_image_path 
-        class=profile_image_class
-        alt=page.profile.image -%}
-      {% endif -%}
-      {%- if page.profile.address %}
-      <div class="address">
-        {{ page.profile.address }}
+          {% include figure.html
+          path=profile_image_path
+          class=profile_image_class
+          alt=profile_image_alt -%}
+        {% endif -%}
+        {%- if page.social %}
+        <div class="about-links">
+          <a href="https://scholar.google.com/citations?user={{ site.scholar_userid }}" aria-label="Google Scholar" title="Google Scholar">
+            <i class="ai ai-google-scholar" aria-hidden="true"></i>
+          </a>
+          <a href="https://standforukraine.com" aria-label="Stand for Ukraine" title="Stand for Ukraine">
+            <span aria-hidden="true">💙💛</span>
+          </a>
+          <a href="https://github.com/{{ site.github_username }}" aria-label="GitHub" title="GitHub">
+            <i class="fa-brands fa-github" aria-hidden="true"></i>
+          </a>
+        </div>
+        {%- endif %}
+        {%- if page.profile.address %}
+        <div class="address">
+          {{ page.profile.address }}
+        </div>
+        {%- endif %}
       </div>
       {%- endif %}
-    </div>
-    {%- endif %}
 
-    <div class="clearfix">
-      {{ content }}
+      <div class="about-content">
+        {{ content }}
+      </div>
     </div>
 
     {% if page.news -%}

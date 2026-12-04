@@ -56,6 +56,10 @@
               {%- endif %}
 
               <!-- Other pages -->
+              {%- assign nav_url = page.url -%}
+              {%- if page.layout == 'blog-article' -%}
+                {%- assign nav_url = '/blog/' -%}
+              {%- endif -%}
               {%- assign sorted_pages = site.pages | sort: "nav_order" -%}
               {%- for p in sorted_pages -%}
               {%- if p.nav and p.autogen == nil -%}
@@ -77,9 +81,9 @@
                 </div>
               </li>
               {%- else %}
-              <li class="nav-item {% if page.title == p.title %}active{% endif %}">
+              <li class="nav-item {% if nav_url == p.url %}active{% endif %}">
                 <a class="nav-link" href="{{ p.url | relative_url }}">{{ p.title }}
-                  {%- if page.title == p.title -%}
+                  {%- if nav_url == p.url -%}
                   <span class="sr-only">(current)</span>
                   {%- endif -%}
                 </a>
