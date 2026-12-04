@@ -33,7 +33,7 @@ article_styles: /whitened-momentum/assets/style.css
         <li><a href="#whiten-the-mean">Whiten the mean</a></li>
       </ol>
       <ul class="toc-back">
-        <li><a href="#structured-whitening">Examples</a></li>
+        <li><a href="#structured-whitening">Structured whitening</a></li>
         <li><a href="#cite">Citing this work</a></li>
       </ul>
     </nav>
@@ -42,7 +42,7 @@ article_styles: /whitened-momentum/assets/style.css
 
   <main id="article-main">
     <article>
-      <p class="article-intro">We present a statistical framework for designing stochastic optimizers. We use the covariance of stochastic gradients to scale the momentum step. A diagonal covariance gives Centered Adam, and row and column covariance factors give a two-sided update related to Shampoo.</p>
+      <p class="article-intro">We present a statistical framework for designing stochastic optimizers. We use the covariance of stochastic gradients to scale the momentum step. A diagonal covariance gives Centered Adam, and Kronecker-factored covariance gives a two-sided update related to Shampoo.</p>
       <ol class="whitening-recipe" role="list" aria-label="Three steps of Whitened Momentum">
         <li>Choose a gradient model <span class="recipe-arrow" aria-hidden="true">\(\rightarrow\)</span></li>
         <li>Track its distribution <span class="recipe-arrow" aria-hidden="true">\(\rightarrow\)</span></li>
@@ -68,7 +68,15 @@ article_styles: /whitened-momentum/assets/style.css
             A one-dimensional illustration of a changing gradient distribution.
           </figcaption>
         </figure>
-        <p>Give the previous fit weight \(\beta\) and the new observation \(g_t\) weight \(1-\beta\), with \(0&lt;\beta&lt;1\). Match the mean and covariance of this mixture, treating \(g_t\) as a point mass.</p>
+        <p>We minimize the negative log-likelihood of \(g_t\) plus a KL penalty from the previous fit to the candidate Gaussian. The weight \(\beta/(1-\beta)\), with \(0&lt;\beta&lt;1\), controls how strongly we favor the previous fit. With a matching proper normal-inverse-Wishart prior, the penalty equals the negative log prior up to a constant, so the minimizer is also the maximum a posteriori (MAP) estimate.</p>
+        <p>Both formulations solve the same KL projection problem</p>
+        <div class="math-scroll" tabindex="0" role="region" aria-label="Unrestricted Gaussian KL projection">
+          \[
+          \operatorname*{arg\,min}_{m,\;\Sigma\succ 0}
+          \;\operatorname{KL}\!\left(\mathcal N(\widehat m_t,\widehat\Sigma'_t)\,\middle\|\,\mathcal N(m,\Sigma)\right),
+          \]
+        </div>
+        <p>where \(\widehat m_t\) and \(\widehat\Sigma'_t\) are</p>
         <div class="math-scroll" tabindex="0" role="region" aria-label="Online mean and covariance estimates">
           \[
           \begin{aligned}
@@ -78,7 +86,6 @@ article_styles: /whitened-momentum/assets/style.css
           \]
         </div>
         <p>The mean update is momentum. The second term in the covariance update accounts for the difference between \(g_t\) and the previous mean.</p>
-        <p>A full covariance has one entry for every pair of parameters. To reduce storage, choose a structured covariance \(\widehat\Sigma_t\) by minimizing the Gaussian KL divergence from the new estimate to the structured one. This preserves the mean. For a full covariance, \(\widehat\Sigma_t=\widehat\Sigma'_t\). <a href="https://arxiv.org/html/2610.24839v2">Derivation in the paper</a></p>
       </section>
 
       <section class="section numbered" id="whiten-the-mean">
@@ -149,7 +156,15 @@ article_styles: /whitened-momentum/assets/style.css
       </section>
 
       <section class="section" id="structured-whitening">
-        <h2>Examples of structured whitening</h2>
+        <h2>Structured whitening</h2>
+        <p>A full covariance has one entry for every pair of parameters. To reduce storage, restrict the same KL projection to a class \(\mathcal S\) of structured positive definite covariance matrices.</p>
+        <div class="math-scroll" tabindex="0" role="region" aria-label="Structured Gaussian KL projection">
+          \[
+          \operatorname*{arg\,min}_{m,\;\Sigma\in\mathcal S}
+          \;\operatorname{KL}\!\left(\mathcal N(\widehat m_t,\widehat\Sigma'_t)\,\middle\|\,\mathcal N(m,\Sigma)\right)
+          \]
+        </div>
+        <p>The projection keeps the mean \(\widehat m_t\) and gives the covariance \(\widehat\Sigma_t\). For a full covariance, \(\widehat\Sigma_t=\widehat\Sigma'_t\). <a href="https://arxiv.org/html/2610.24839v2">Derivation in the paper</a></p>
         <p>For an \(m\times n\) weight matrix, we can estimate a variance for each entry or share covariance factors across rows and columns. Each method also stores an \(m\times n\) momentum matrix <span class="nobr">\(M_t\).</span></p>
         <div class="table-wrap results-table" tabindex="0" role="region" aria-label="Covariance structures and storage costs">
           <table aria-label="Covariance structures and storage costs">
@@ -165,13 +180,13 @@ article_styles: /whitened-momentum/assets/style.css
         </div>
         <h3 id="adam">Centered Adam</h3>
         <p>Assume equal decay rates and zero initialization. We omit bias correction and the <span class="nobr">\(\varepsilon\) term.</span></p>
-        <p>Let \(\widehat\sigma_t\) be the diagonal of \(\widehat\Sigma_t\) in \(\eqref{eq:whitened-mean}\). Centered Adam whitens the mean using \(\widehat\sigma_t\), the estimated centered second moment. Adam scales the same mean using the estimated uncentered second moment \(\widehat\sigma_t+\widehat m_t\circ\widehat m_t\), where \(\circ\) denotes entrywise multiplication.</p>
+        <p>Let \(\widehat\sigma_t\) be the diagonal of \(\widehat\Sigma_t\) in \(\eqref{eq:whitened-mean}\). Centered Adam whitens the mean using \(\widehat\sigma_t\), the estimated centered second moment. Adam scales the same mean using the estimated uncentered second moment \(\widehat\sigma_t+\widehat m_t\circ\widehat m_t\).</p>
         <div class="optimizer-comparison">
           <div class="equation-card optimizer-case">
             <h4>Centered Adam</h4>
             <div class="math-scroll" tabindex="0" role="region" aria-label="Centered Adam update">
               \[
-              w_{t+1}=w_t-\eta_t\,\widehat\sigma_t^{-1/2}\circ\widehat m_t.
+              w_{t+1}=w_t-\eta_t\,\widehat\sigma_t^{-1/2}\circ\widehat m_t
               \]
             </div>
           </div>
@@ -179,7 +194,7 @@ article_styles: /whitened-momentum/assets/style.css
             <h4>Adam</h4>
             <div class="math-scroll" tabindex="0" role="region" aria-label="Adam update">
               \[
-              w_{t+1}=w_t-\eta_t\,\bigl(\widehat\sigma_t+\widehat m_t\circ\widehat m_t\bigr)^{-1/2}\circ\widehat m_t.
+              w_{t+1}=w_t-\eta_t\,\bigl(\widehat\sigma_t+\widehat m_t\circ\widehat m_t\bigr)^{-1/2}\circ\widehat m_t
               \]
             </div>
           </div>
@@ -195,13 +210,13 @@ article_styles: /whitened-momentum/assets/style.css
           </div>
         </details>
         <h3 id="shampoo">Kronecker factorization gives two-sided preconditioning</h3>
-        <p>Matrix Normal (MN) estimates \(\widehat\Sigma_t=\widehat C_t\otimes\widehat R_t\) for the column-stacked gradient. MND uses diagonal factors \(\widehat R_t=\operatorname{diag}(r_t)\) and <span class="nobr">\(\widehat C_t=\operatorname{diag}(c_t)\).</span> In the MND update, the power and \(\circ\) act entrywise.</p>
+        <p>Matrix Normal (MN) estimates \(\widehat\Sigma_t=\widehat C_t\otimes\widehat R_t\) for the column-stacked gradient. MND uses diagonal factors \(\widehat R_t=\operatorname{diag}(r_t)\) and <span class="nobr">\(\widehat C_t=\operatorname{diag}(c_t)\).</span></p>
         <div class="optimizer-comparison">
           <div class="equation-card optimizer-case">
             <h4>MN</h4>
             <div class="math-scroll" tabindex="0" role="region" aria-label="Two-sided Matrix Normal update">
               \[
-              W_{t+1}=W_t-\eta_t\,\widehat R_t^{-1/2}M_t\widehat C_t^{-1/2}.
+              W_{t+1}=W_t-\eta_t\,\widehat R_t^{-1/2}M_t\widehat C_t^{-1/2}
               \]
             </div>
           </div>
@@ -209,7 +224,7 @@ article_styles: /whitened-momentum/assets/style.css
             <h4>MND</h4>
             <div class="math-scroll" tabindex="0" role="region" aria-label="Diagonal Matrix Normal update">
               \[
-              W_{t+1}=W_t-\eta_t\,(r_t c_t^\top)^{-1/2}\circ M_t.
+              W_{t+1}=W_t-\eta_t\,(r_t c_t^\top)^{-1/2}\circ M_t
               \]
             </div>
           </div>
