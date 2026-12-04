@@ -103,7 +103,7 @@ article_styles: /whitened-momentum/assets/style.css
         <figure class="ellipse-comparison" id="same-scale-comparison" aria-label="Shared-scale covariance comparison">
           <div class="explorer-controls" hidden>
             <label for="noise-ratio">Standard deviation ratio <output id="noise-ratio-value" for="noise-ratio">5.0</output>
-              <input type="range" id="noise-ratio" min="1" max="8" step="0.1" value="5">
+              <input type="range" id="noise-ratio" min="1" max="5" step="0.1" value="5">
             </label>
             <label for="noise-angle">Rotation <output id="noise-angle-value" for="noise-angle">35°</output>
               <input type="range" id="noise-angle" min="0" max="90" step="1" value="35">
@@ -114,7 +114,7 @@ article_styles: /whitened-momentum/assets/style.css
               <h3>Original noise</h3>
               <svg viewBox="0 0 230 230" role="img" aria-label="Original noise ellipse on the shared scale">
                 <path class="plot-axis" d="M12 115H218M115 12V218"/>
-                <ellipse class="raw-ellipse" id="raw-ellipse" cx="115" cy="115" rx="60" ry="12" transform="rotate(-35 115 115)"/>
+                <ellipse class="raw-ellipse" id="raw-ellipse" cx="115" cy="115" rx="100" ry="20" transform="rotate(-35 115 115)"/>
                 <circle class="plot-origin" cx="115" cy="115" r="2"/>
               </svg>
             </div>
@@ -122,7 +122,7 @@ article_styles: /whitened-momentum/assets/style.css
               <h3>Diagonal scaling</h3>
               <svg viewBox="0 0 230 230" role="img" aria-label="Covariance ellipse after diagonal scaling on the shared scale">
                 <path class="plot-axis" d="M12 115H218M115 12V218"/>
-                <ellipse class="diagonal-ellipse" id="diagonal-ellipse" cx="115" cy="115" rx="16.60" ry="3.52" transform="rotate(-45 115 115)"/>
+                <ellipse class="diagonal-ellipse" id="diagonal-ellipse" cx="115" cy="115" rx="27.67" ry="5.86" transform="rotate(-45 115 115)"/>
                 <circle class="plot-origin" cx="115" cy="115" r="2"/>
               </svg>
             </div>
@@ -130,7 +130,7 @@ article_styles: /whitened-momentum/assets/style.css
               <h3>Full whitening</h3>
               <svg viewBox="0 0 230 230" role="img" aria-label="Whitened covariance circle with radius one on the shared scale">
                 <path class="plot-axis" d="M12 115H218M115 12V218"/>
-                <circle class="full-ellipse" cx="115" cy="115" r="12"/>
+                <circle class="full-ellipse" cx="115" cy="115" r="20"/>
                 <circle class="plot-origin" cx="115" cy="115" r="2"/>
               </svg>
             </div>
@@ -157,7 +157,7 @@ article_styles: /whitened-momentum/assets/style.css
 
       <section class="section" id="structured-whitening">
         <h2>Structured whitening</h2>
-        <p>A full covariance has one entry for every pair of parameters. To reduce storage, restrict the same KL projection to a class \(\mathcal S\) of structured positive definite covariance matrices.</p>
+        <p>For \(d\) parameters, a full covariance requires \(O(d^2)\) storage. To reduce storage, restrict the same KL projection to a class \(\mathcal S\) of structured positive definite covariance matrices.</p>
         <div class="math-scroll" tabindex="0" role="region" aria-label="Structured Gaussian KL projection">
           \[
           \operatorname*{arg\,min}_{m,\;\Sigma\in\mathcal S}
