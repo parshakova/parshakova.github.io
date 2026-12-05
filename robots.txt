@@ -1,0 +1,4 @@
+User-agent: *
+Disallow:
+
+Sitemap: https://parshakova.github.io/sitemap.xml
