@@ -1,0 +1,47 @@
+.blog-article {
+  // Text in article panels follows its panel's foreground color.
+  :where(p, h1, h2, h3, h4, h5, h6, em, div, li, span, strong, td, th) {
+    color: inherit;
+  }
+
+  :where(td, th) { font-family: inherit; font-size: inherit; }
+
+  .hero h1 {
+    margin: 0;
+    font-size: clamp(1.75rem, 3.6vw, 2.7rem);
+  }
+
+  .section h2 { font-size: clamp(1.4rem, 2.8vw, 2rem); }
+
+  .subtitle {
+    margin: 2rem 0 1.4rem;
+    color: var(--muted);
+    font-size: clamp(1rem, 1.8vw, 1.25rem);
+    line-height: 1.4;
+  }
+
+  .authors,
+  .affiliations {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25em 1.4em;
+    margin: 0;
+  }
+
+  .affiliations { margin-top: 0.4rem; }
+
+  @media (max-width: 560px) {
+    .hero h1 { font-size: clamp(1.65rem, 7.2vw, 2.05rem); }
+  }
+}
+
+.fixed-top-nav .blog-article [id] { scroll-margin-top: 72px; }
+
+@media (max-width: 360px) {
+  .fixed-top-nav .blog-article [id] { scroll-margin-top: 104px; }
+}
+
+@media print {
+  #navbar, #progress { display: none; }
+  body.fixed-top-nav { padding-top: 0; }
+}
