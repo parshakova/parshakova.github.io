@@ -16,6 +16,15 @@ nav_order: 0
 		<td>🎤</td>
 		<td></td>
 		<td></td>
+		<td><b>Nov&nbsp;17,&nbsp;2026</b></td>
+		<td></td>
+		<td></td>
+		<td>Talk at Supercomputing 2026: <em>Stochastic Optimization Methods Through Statistical Whitening.</em><br/><a href="../assets/pdf/talk_stat_whitening_sc.pdf" class="btn btn-sm z-depth-0" role="button">Slides</a></td>
+	</tr>
+	<tr>
+		<td>🎤</td>
+		<td></td>
+		<td></td>
 		<td><b>Jun&nbsp;25,&nbsp;2026</b></td>
 		<td></td>
 		<td></td>
