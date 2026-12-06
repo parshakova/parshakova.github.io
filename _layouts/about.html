@@ -48,6 +48,26 @@ layout: default
       </div>
     </div>
 
+    {% if page.experience %}
+    <section class="about-experience" aria-label="Experience and education">
+      <ol class="experience-list">
+        {% for entry in page.experience %}
+        <li class="experience-entry">
+          <span class="experience-date">{{ entry.years }}</span>
+          <img class="experience-logo experience-logo--{{ entry.logo | split: '.' | first }}" src="{{ entry.logo | prepend: '/assets/img/experience/' | relative_url }}" alt="" width="40" height="40" decoding="async">
+          <div class="experience-details">
+            <h3>{{ entry.institution }}</h3>
+            <p class="experience-role">{{ entry.role }}</p>
+            {% if entry.description %}
+            <div class="experience-description">{{ entry.description | markdownify }}</div>
+            {% endif %}
+          </div>
+        </li>
+        {% endfor %}
+      </ol>
+    </section>
+    {% endif %}
+
     {% if page.news -%}
     <!-- News -->
     {%- include news.html %}

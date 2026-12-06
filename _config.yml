@@ -188,6 +188,7 @@ sass:
 # Includes & excludes
 include: ['_pages']
 exclude:
+  - assets/pdf/tetiana_cv.pdf
   - bin
   - Gemfile
   - Gemfile.lock
