@@ -10,6 +10,10 @@ posts:
     year: 2026
     url: /whitened-momentum/
     preview: whiten_mom.png
+  - title: "Scalable quasi-Newton method for deep learning"
+    year: 2026
+    url: /softserve/
+    preview: softserve.svg
   - title: "PoLoRA: a preconditioned orthogonalized LoRA optimizer"
     year: 2026
     url: /polora/

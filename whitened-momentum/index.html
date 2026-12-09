@@ -50,7 +50,7 @@ article_styles: /whitened-momentum/assets/style.css
       </ol>
       <section class="section numbered" id="why-whiten">
         <h2>Choose a gradient model</h2>
-        <p>At a fixed iterate \(w_t\), different minibatches give different gradients \(g_t\). For an unbiased gradient estimate, \(\mathbb{E}[g_t\mid w_t]=\nabla\ell(w_t)\). Their covariance tells us how much the gradient varies in each direction. We model this distribution as Gaussian.</p>
+        <p>At a fixed iterate \(w_t\), different minibatches give different estimates of the full gradient \(\nabla\ell(w_t)\). We view these estimates as realizations of a random variable \(g_t\) and assume they are unbiased, that is, \(\mathbb{E}[g_t\mid w_t]=\nabla\ell(w_t)\). The covariance of \(g_t\) tells us how much the gradient varies in each direction. We model this distribution as Gaussian.</p>
         <div class="math-scroll" tabindex="0" role="region" aria-label="Gaussian gradient model">
           \[
           g_t\mid w_t\sim\mathcal N(m_t,\Sigma_t),\qquad \Sigma_t\succ0.
@@ -68,7 +68,7 @@ article_styles: /whitened-momentum/assets/style.css
             A one-dimensional illustration of a changing gradient distribution.
           </figcaption>
         </figure>
-        <p>We update our estimates of the mean and covariance by maximum a posteriori estimation. With a suitable choice of prior based on the previous estimates, we obtain the following KL projection problem</p>
+        <p>We update our estimates of the mean and covariance by maximum a posteriori (MAP) estimation. With a suitable choice of prior based on the previous estimates, the MAP estimates are given by the following KL projection problem</p>
         <div class="math-scroll" tabindex="0" role="region" aria-label="Unrestricted Gaussian KL projection">
           \[
           \operatorname*{arg\,min}_{m,\;\Sigma\succ 0}

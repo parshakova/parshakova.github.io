@@ -310,6 +310,11 @@ blockquote {
   gap: 0.75rem;
   margin-top: 0.75rem;
   font-size: 1.4rem;
+
+  .ai-google-scholar,
+  .fa-github {
+    font-size: 1.9rem;
+  }
 }
 
 .post-description {
