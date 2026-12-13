@@ -36,7 +36,7 @@ article_styles: /whitened-momentum/assets/style.css?v=softserve-7
         <li><a href="#structured">Structured approximations</a></li>
       </ol>
       <ul class="toc-back">
-        <li><a href="#training">Training with SoftServe</a></li>
+        <li><a href="#experiments">Experimental results</a></li>
         <li><a href="#references">References</a></li>
         <li><a href="#cite">Citing this work</a></li>
       </ul>
@@ -207,7 +207,7 @@ article_styles: /whitened-momentum/assets/style.css?v=softserve-7
           </div>
           <figcaption><span id="line-search-caption">With \(c_1=0.1\) and \(c_2=0.9\), an acceptable step must lie in the shaded region in both panels.</span></figcaption>
         </figure>
-        <p>Armijo alone therefore cannot guarantee a positive definite BFGS update. This example is unbounded below; for a smooth bounded-below loss, a Wolfe step exists along a descent ray, but finding it can require many evaluations.</p>
+        <p>Armijo alone therefore cannot guarantee a positive definite BFGS update.</p>
         <h3>Stochastic losses</h3>
         <p>With a sampled loss \(f_\xi\), we form the secant pair using the same minibatch and other randomness at both iterates,</p>
         <div class="math-scroll" tabindex="0" role="region" aria-label="Stochastic secant pair using the same random draw">
@@ -238,7 +238,7 @@ article_styles: /whitened-momentum/assets/style.css?v=softserve-7
           \]
         </div>
         <p>The last term does not depend on \(H\). In particular, changing the sign of \(y_t\) does not change the estimate: soft quasi-Newton uses the magnitude of the observed curvature, not its sign.</p>
-        <p>We no longer need a line search to ensure positive definiteness of the next estimate. But we still store a dense \(d\times d\) matrix, and even the closed-form update requires \(O(d^2)\) work. Soft quasi-Newton is therefore not practical for large neural networks.</p>
+        <p>We no longer need a line search to ensure positive definiteness of the next estimate. But we still store a dense \(d\times d\) matrix, and even the closed-form update requires \(\mathcal{O}(d^2)\) work. Soft quasi-Newton is therefore not practical for large neural networks.</p>
       </section>
 
       <section class="section numbered" id="structured">
@@ -258,13 +258,12 @@ article_styles: /whitened-momentum/assets/style.css?v=softserve-7
               <tr><th scope="col">Method</th><th scope="col">Inverse Hessian estimate</th><th scope="col">Stored entries</th></tr>
             </thead>
             <tbody>
-              <tr><th scope="row">Soft QN</th><td>Dense \(H\)</td><td class="number-cell">\(O(m^2n^2)\)</td></tr>
-              <tr><th scope="row">SoftServe-Diag</th><td>\(H=\operatorname{diag}(h)\)</td><td class="number-cell">\(O(mn)\)</td></tr>
-              <tr><th scope="row">SoftServe-Kron</th><td>\(H=L\otimes R\)</td><td class="number-cell">\(O(m^2+n^2)\)</td></tr>
+              <tr><th scope="row">Soft QN</th><td>Dense \(H\)</td><td class="number-cell">\(\mathcal{O}(m^2n^2)\)</td></tr>
+              <tr><th scope="row">SoftServe-Diag</th><td>\(H=\operatorname{diag}(h)\)</td><td class="number-cell">\(\mathcal{O}(mn)\)</td></tr>
+              <tr><th scope="row">SoftServe-Kron</th><td>\(H=L\otimes R\)</td><td class="number-cell">\(\mathcal{O}(m^2+n^2)\)</td></tr>
             </tbody>
           </table>
         </div>
-        <p>For a \(1024\times1024\) weight matrix, a dense inverse Hessian estimate would require 4 TiB in single precision. The diagonal and Kronecker-factored estimates require just 4 MiB and 8 MiB, respectively.</p>
         <h3 id="diagonal">Diagonal approximation</h3>
         <p>We choose \(H=\operatorname{diag}(h)\), with \(h_i&gt;0\). The objective in \(\eqref{eq:structured}\) separates over the coordinates, and we can minimize it analytically. For each \(i=1,\ldots,d\), with \(v_i=h_{t,i}+\lambda s_{t,i}^2\), the update is</p>
         <div class="math-scroll" tabindex="0" role="region" aria-label="SoftServe-Diag update">
@@ -305,7 +304,7 @@ article_styles: /whitened-momentum/assets/style.css?v=softserve-7
           QUQ+Q=V,\qquad U\succeq0,\quad V\succ0.
           \]
         </div>
-        <p>This is the matrix analogue of the equation in the diagonal update, with a unique positive definite solution. We evaluate the required matrix square roots and inverses using Newton&ndash;Schulz iterations,<sup class="cite" id="citeref-ref-6"><a href="#ref-6">[6]</a></sup> which involve matrix multiplications and additions and are well suited to GPUs.</p>
+        <p>We evaluate the required matrix square roots and inverses using Newton&ndash;Schulz iterations,<sup class="cite" id="citeref-ref-6"><a href="#ref-6">[6]</a></sup> which involve matrix multiplications and additions and are well suited to GPUs.</p>
         <details class="derivation">
           <summary>Kronecker factor updates</summary>
           <div class="details-body">
@@ -333,16 +332,14 @@ article_styles: /whitened-momentum/assets/style.css?v=softserve-7
         </details>
       </section>
 
-      <section class="section" id="training">
-        <h2>Training with SoftServe</h2>
-        <p>In practice we use a momentum estimate \(\widehat m_t\) in place of the gradient, and a normalized step</p>
-        <div class="math-scroll" tabindex="0" role="region" aria-label="Normalized SoftServe training step">
-          \[
-          x_{t+1}=x_t-\eta_t\frac{H_t\widehat m_t}{\sqrt{\widehat m_t^\top H_t\widehat m_t}}.
-          \]
-        </div>
-        <p>We also do not need to update the inverse Hessian estimate at every iteration. We hold it fixed for \(K\) steps, record the parameters and stochastic gradient at the start of the window, and reevaluate the gradient at the end of the window using the same random draw. This gives a secant pair for the entire window, amortizing the cost of refreshing the estimate.</p>
-        <p>In our experiments, SoftServe is particularly effective on ill-conditioned problems, including recurrent networks, autoencoders, and physics-informed models. See the paper<sup class="cite"><a href="#ref-1">[1]</a></sup> for experiments and implementation details.</p>
+      <section class="section" id="experiments">
+        <h2>Experimental results</h2>
+        <p>We test SoftServe on two ill-conditioned problems: RNN Adding, where a small recurrent network must sum two marked entries of a long sequence, and the MNIST deep autoencoder, a standard benchmark for second-order methods. SoftServe-I fixes \(H=I\), so comparing with it isolates the effect of the learned curvature.</p>
+        <figure id="rnn-autoencoder-results">
+          <img src="assets/rnn-autoencoder.svg" width="521" height="177" loading="lazy" alt="Training objective versus gradient evaluations for RNN Adding and the MNIST autoencoder with full batches and minibatches of 1,000. On RNN Adding, SoftServe-Kron reaches about ten to the minus five, far below all other methods. On MNIST, SoftServe-Kron is lowest with full batches and close to Muon with minibatches.">
+          <figcaption>Training objective versus gradient evaluations. Left: RNN Adding. Middle and right: MNIST deep autoencoder with full batches and with minibatches of 1,000. Curves are means over three seeds. <a href="{{ '/assets/pdf/main_rnn_autoencoder.pdf' | relative_url }}">Download figure (PDF)</a>.</figcaption>
+        </figure>
+        <p>On RNN Adding, SoftServe-Kron reaches 22.6 times lower test error than Muon, the next best method, and three orders of magnitude lower than SoftServe-I, for 16.5% more run time than Muon. On the autoencoder, it reaches the lowest training objective with full batches and is close to Muon with minibatches. See the paper<sup class="cite"><a href="#ref-1">[1]</a></sup> for the physics-informed experiments and implementation details.</p>
       </section>
 
       <section class="section references-section">
