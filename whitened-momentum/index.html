@@ -156,7 +156,7 @@ article_styles: /whitened-momentum/assets/style.css
 
       <section class="section" id="structured-whitening">
         <h2>Structured whitening</h2>
-        <p>For \(d\) parameters, a full covariance requires \(O(d^2)\) storage. To reduce storage, we restrict the same KL projection to a class \(\mathcal S\) of structured positive definite covariance matrices,</p>
+        <p>For \(d\) parameters, a full covariance requires \(\mathcal{O}(d^2)\) storage. To reduce storage, we restrict the same KL projection to a class \(\mathcal S\) of structured positive definite covariance matrices,</p>
         <div class="math-scroll" tabindex="0" role="region" aria-label="Structured Gaussian KL projection">
           \[
           \operatorname*{arg\,min}_{m,\;\Sigma\in\mathcal S}
@@ -171,9 +171,9 @@ article_styles: /whitened-momentum/assets/style.css
               <tr><th scope="col">Method</th><th scope="col">Covariance</th><th scope="col">Stored entries</th></tr>
             </thead>
             <tbody>
-              <tr><th scope="row">Centered Adam</th><td>\(\Sigma=\operatorname{diag}(\sigma)\)</td><td class="number-cell">\(O(mn)\)</td></tr>
-              <tr><th scope="row">MN</th><td>\(\Sigma=C\otimes R\)</td><td class="number-cell">\(O(m^2+n^2)\)</td></tr>
-              <tr><th scope="row">MND</th><td>\(\Sigma=\operatorname{diag}(c)\) <wbr>\(\otimes\operatorname{diag}(r)\)</td><td class="number-cell">\(O(m+n)\)</td></tr>
+              <tr><th scope="row">Centered Adam</th><td>\(\Sigma=\operatorname{diag}(\sigma)\)</td><td class="number-cell">\(\mathcal{O}(mn)\)</td></tr>
+              <tr><th scope="row">MN</th><td>\(\Sigma=C\otimes R\)</td><td class="number-cell">\(\mathcal{O}(m^2+n^2)\)</td></tr>
+              <tr><th scope="row">MND</th><td>\(\Sigma=\operatorname{diag}(c)\) <wbr>\(\otimes\operatorname{diag}(r)\)</td><td class="number-cell">\(\mathcal{O}(m+n)\)</td></tr>
             </tbody>
           </table>
         </div>
@@ -229,6 +229,31 @@ article_styles: /whitened-momentum/assets/style.css
           </div>
         </div>
         <p>Shampoo also scales from both sides, using inverse fourth roots of uncentered gradient Gram averages. <a href="https://arxiv.org/html/2610.24839v2">Derivation and comparison</a></p>
+        <h3 id="geodesic-convexity">Geodesic convexity and alternating minimization</h3>
+        <p>Fix the covariance target \(S=\widehat\Sigma'_t\succ0\) at step \(t\). With the mean already fitted, the KL projection minimizes</p>
+        <div class="math-scroll" tabindex="0" role="region" aria-label="Kronecker covariance fitting objective">
+          \[
+          f(\Sigma)=\log\det\Sigma+\operatorname{tr}(\Sigma^{-1}S),
+          \qquad \Sigma=C\otimes R,\quad C,R\succ0.
+          \]
+        </div>
+        <p>A straight segment between two Kronecker covariances can leave the feasible set. The affine-invariant geodesic stays feasible because it is the Kronecker product of the two factor geodesics. For diagonal matrices, this amounts to interpolating each diagonal entry geometrically, from \(a\) to \(b\) via \(a^{1-s}b^s\), for \(0\le s\le1\).</p>
+        <figure class="geodesic-figure">
+          <img src="assets/kronecker-geodesic.png" width="480" height="288" loading="lazy" alt="Two paths from (1, 1) to (4, 16). The solid geodesic follows the parabola v equals u squared. The dashed straight segment lies above the parabola between the endpoints.">
+          <figcaption>For positive \(u,v\), the covariance \(\operatorname{diag}(1,u,u,v)\) is Kronecker exactly when \(v=u^2\). The geodesic midpoint is \((2,4)\). The straight segment has midpoint \((5/2,17/2)\), which lies off the curve.</figcaption>
+        </figure>
+        <p>Along a geodesic between distinct covariances, \(f\) is strictly convex in \(s\). At a pair that minimizes each block with the other fixed, both partial derivatives of \(f(C\otimes R)\) vanish. The geodesic to any other feasible covariance then starts with zero slope. Convexity gives global optimality, and strict convexity gives a unique minimizing covariance.</p>
+        <p>Each sweep minimizes over \(R\) with \(C\) fixed, then over \(C\) using the new \(R\). Both updates are in closed form. Reciprocal rescaling makes the traces equal and preserves \(C\otimes R\). The objective decreases unless both blocks are already optimal.</p>
+        <p>Every limit point minimizes both blocks and gives the same global solution. Repeating exact sweeps at fixed \(S\) therefore converges from any positive definite initialization to the unique equal-trace factor pair. The same argument applies to the positive diagonal factors in MND.</p>
+        <p>In training, \(S\) changes with each gradient. We start from the previous factors and use one sweep to approximate each new projection.</p>
+        <details class="derivation" id="geodesic-proof">
+          <summary>Proof sketch</summary>
+          <div class="details-body">
+            <p>Along a feasible geodesic, the log determinant is affine and the trace term is a positively weighted sum of exponentials. At least one exponential is strictly convex when the endpoints differ.</p>
+            <p>For \(S\succ0\), bounded objective values keep the covariance eigenvalues bounded above and away from zero. Equal traces give corresponding bounds for the factors, so the iterates stay in a compact sublevel set. The objective values converge. By continuity, a sweep from a limit point gives zero decrease. Since each block minimizer is unique, both factors already minimize their blocks there.</p>
+            <p>The zero-slope argument gives global optimality at every limit point. Strict geodesic convexity gives a unique covariance, and equal traces fix its factors. The whole sequence therefore converges. <a href="https://arxiv.org/html/2610.24839v2">Full proof and block updates in Proposition 5.1 and Appendix E.</a></p>
+          </div>
+        </details>
         <details class="derivation" id="experiments">
           <summary>MND training results</summary>
           <div class="details-body">
